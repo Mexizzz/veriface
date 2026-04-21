@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veriface — AI Interview Coach</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Mulish:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #07070F;
+      --bg2:       #0C0C18;
+      --bg3:       #111126;
+      --card:      #0F0F1E;
+      --border:    rgba(180,150,80,0.14);
+      --gold:      #C9A84C;
+      --gold-lt:   #E4C97A;
+      --gold-dim:  rgba(201,168,76,0.08);
+      --cream:     #F0EBE0;
+      --muted:     #6B6880;
+      --muted2:    #9A95A8;
+      --orange:    #FF5C38;
+      --orange2:   #FF7A5A;
+      --green:     #3ECF8E;
+      --font-d:    'Cormorant Garamond', Georgia, serif;
+      --font-m:    'DM Mono', monospace;
+      --font-b:    'Mulish', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--font-b);
+      font-weight: 400;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: .028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+    }
+
+    /* ─── GRID BACKGROUND ─── */
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(180,150,80,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180,150,80,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 80%);
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5vw;
+      height: 72px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7,7,15,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-logo {
+      font-family: var(--font-d);
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-b);
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+
+    .nav-cta {
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      font-family: var(--font-b);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: .5rem 1rem;
+      transition: color .2s;
+      text-decoration: none;
+    }
+    .btn-ghost:hover { color: var(--cream); }
+
+    .btn-primary {
+      font-family: var(--font-b);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #0A0A12;
+      background: var(--gold);
+      border: none;
+      cursor: pointer;
+      padding: .6rem 1.4rem;
+      border-radius: 3px;
+      transition: background .2s, transform .15s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--gold-lt); transform: translateY(-1px); }
+
+    .btn-large {
+      font-size: .85rem;
+      padding: .85rem 2rem;
+      border-radius: 4px;
+    }
+
+    .btn-outline {
+      font-family: var(--font-b);
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: none;
+      border: 1px solid rgba(240,235,224,0.2);
+      cursor: pointer;
+      padding: .85rem 2rem;
+      border-radius: 4px;
+      transition: border-color .2s, color .2s;
+      text-decoration: none;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 5vw 80px;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,.07) 0%, transparent 70%);
+      top: -200px;
+      right: -200px;
+      pointer-events: none;
+    }
+    .hero-glow2 {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,92,56,.05) 0%, transparent 70%);
+      bottom: -100px;
+      left: 10%;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .35rem .9rem .35rem .5rem;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      background: var(--gold-dim);
+      margin-bottom: 2rem;
+    }
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 8px var(--green); opacity: 1; }
+      50%      { box-shadow: 0 0 16px var(--green); opacity: .7; }
+    }
+    .hero-badge-text {
+      font-family: var(--font-m);
+      font-size: .72rem;
+      color: var(--gold-lt);
+      letter-spacing: .06em;
+    }
+
+    .hero-title {
+      font-family: var(--font-d);
+      font-size: clamp(3.2rem, 6vw, 5.5rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -.01em;
+      margin-bottom: 1.4rem;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+      font-weight: 300;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--muted2);
+      line-height: 1.75;
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+    }
+    .stat { display: flex; flex-direction: column; gap: .2rem; }
+    .stat-num {
+      font-family: var(--font-d);
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--cream);
+    }
+    .stat-num span { color: var(--gold); }
+    .stat-label {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── HERO CARD ─── */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(201,168,76,.06);
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      background: rgba(255,255,255,.02);
+    }
+    .card-dots { display: flex; gap: .35rem; }
+    .card-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .card-dot:nth-child(1) { background: #FF5F57; }
+    .card-dot:nth-child(2) { background: #FEBC2E; }
+    .card-dot:nth-child(3) { background: #28C840; }
+    .card-title {
+      font-family: var(--font-m);
+      font-size: .72rem;
+      color: var(--muted);
+      letter-spacing: .06em;
+    }
+
+    .card-body { padding: 1.5rem 1.25rem; }
+
+    .interview-q {
+      font-family: var(--font-d);
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--cream);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .interview-q-label {
+      font-family: var(--font-m);
+      font-size: .65rem;
+      color: var(--gold);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+
+    .answer-area {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .9rem 1rem;
+      margin-bottom: 1rem;
+      min-height: 80px;
+      position: relative;
+    }
+    .answer-text {
+      font-size: .82rem;
+      color: var(--muted2);
+      line-height: 1.65;
+    }
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: var(--gold);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+
+    .feedback-row {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .feedback-item {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .feedback-label {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .06em;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .feedback-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255,255,255,.07);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .feedback-fill {
+      height: 100%;
+      border-radius: 2px;
+      animation: bar-grow 1.5s ease-out forwards;
+      width: 0;
+    }
+    @keyframes bar-grow { to { width: var(--w); } }
+    .fill-green { background: var(--green); --w: 88%; }
+    .fill-gold  { background: var(--gold);  --w: 74%; }
+    .fill-blue  { background: #7C8EFF;      --w: 91%; }
+
+    .feedback-score {
+      font-family: var(--font-m);
+      font-size: .7rem;
+      color: var(--muted2);
+      width: 28px;
+      text-align: right;
+    }
+
+    /* ─── MARQUEE ─── */
+    .marquee-section {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+      overflow: hidden;
+      background: var(--bg2);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 28s linear infinite;
+      width: max-content;
+    }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    .marquee-item {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: 0 2.5rem;
+      white-space: nowrap;
+    }
+    .marquee-icon {
+      font-size: 1rem;
+      opacity: .5;
+    }
+    .marquee-text {
+      font-family: var(--font-m);
+      font-size: .72rem;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .marquee-sep {
+      color: var(--gold);
+      opacity: .3;
+      font-size: .8rem;
+    }
+
+    /* ─── SECTIONS COMMON ─── */
+    section { position: relative; padding: 100px 5vw; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+
+    .section-eyebrow {
+      font-family: var(--font-m);
+      font-size: .72rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .section-eyebrow::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+      opacity: .5;
+    }
+
+    .section-title {
+      font-family: var(--font-d);
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -.01em;
+      margin-bottom: 1.2rem;
+    }
+    .section-title em { font-style: italic; color: var(--gold); font-weight: 300; }
+
+    .section-sub {
+      font-size: .95rem;
+      color: var(--muted2);
+      line-height: 1.8;
+      max-width: 520px;
+    }
+
+    /* ─── FEATURES ─── */
+    #features { background: var(--bg2); }
+
+    .features-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: end;
+      margin-bottom: 64px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .feature-card {
+      background: var(--card);
+      padding: 2rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card:nth-child(3n) { border-right: none; }
+    .feature-card:nth-child(n+4) { border-bottom: none; }
+    .feature-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--gold-dim) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .feature-card:hover { background: rgba(201,168,76,.05); }
+    .feature-card:hover::after { opacity: 1; }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 1.25rem;
+      background: rgba(201,168,76,.06);
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-title {
+      font-family: var(--font-d);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: .6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-desc {
+      font-size: .83rem;
+      color: var(--muted2);
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    #how {
+      background: var(--bg);
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 60px;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 0; }
+
+    .step {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1.75rem 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .step:first-child { padding-top: 0; }
+    .step:last-child { border-bottom: none; }
+
+    .step-num {
+      font-family: var(--font-d);
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: rgba(201,168,76,.2);
+      line-height: 1;
+      min-width: 44px;
+      transition: color .25s;
+    }
+    .step:hover .step-num,
+    .step.active .step-num { color: var(--gold); }
+
+    .step-content { flex: 1; padding-top: .3rem; }
+
+    .step-title {
+      font-family: var(--font-d);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: .5rem;
+      transition: color .25s;
+    }
+    .step:hover .step-title,
+    .step.active .step-title { color: var(--gold-lt); }
+
+    .step-desc {
+      font-size: .83rem;
+      color: var(--muted2);
+      line-height: 1.75;
+    }
+
+    .how-visual {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3.2;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .how-vis-header {
+      padding: .9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .vis-tag {
+      font-family: var(--font-m);
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .25rem .7rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .vis-tag.active {
+      background: rgba(62,207,142,.1);
+      border-color: rgba(62,207,142,.3);
+      color: var(--green);
+    }
+
+    .vis-body {
+      flex: 1;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .vis-line {
+      display: flex;
+      align-items: flex-start;
+      gap: .9rem;
+    }
+    .vis-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .vis-avatar.ai {
+      background: linear-gradient(135deg, var(--gold) 0%, #8B6914 100%);
+      color: #0A0A12;
+    }
+    .vis-avatar.user {
+      background: linear-gradient(135deg, #4A4AFF 0%, #2A2A9A 100%);
+      color: white;
+    }
+    .vis-bubble {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .7rem .9rem;
+      flex: 1;
+    }
+    .vis-bubble-text {
+      font-size: .8rem;
+      color: var(--muted2);
+      line-height: 1.6;
+    }
+
+    .vis-score-row {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: .75rem;
+      margin-top: auto;
+    }
+    .vis-score {
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .6rem .8rem;
+      text-align: center;
+    }
+    .vis-score-n {
+      font-family: var(--font-d);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--cream);
+    }
+    .vis-score-n.gold { color: var(--gold); }
+    .vis-score-n.green { color: var(--green); }
+    .vis-score-l {
+      font-size: .65rem;
+      color: var(--muted);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-top: .15rem;
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    #testimonials { background: var(--bg2); }
+
+    .testi-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 60px;
+    }
+    .testi-header .section-eyebrow { justify-content: center; }
+    .testi-header .section-eyebrow::before { display: none; }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem;
+    }
+
+    .testi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      transition: transform .25s, border-color .25s;
+    }
+    .testi-card:hover { transform: translateY(-4px); border-color: rgba(201,168,76,.3); }
+
+    .stars { color: var(--gold); font-size: .9rem; letter-spacing: .1em; }
+
+    .testi-quote {
+      font-family: var(--font-d);
+      font-size: 1.05rem;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cream);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .author-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: .9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .author-info { flex: 1; }
+    .author-name {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    .author-role {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: .15rem;
+    }
+
+    .author-badge {
+      font-family: var(--font-m);
+      font-size: .6rem;
+      letter-spacing: .08em;
+      padding: .2rem .6rem;
+      border-radius: 100px;
+      background: rgba(62,207,142,.1);
+      border: 1px solid rgba(62,207,142,.25);
+      color: var(--green);
+    }
+
+    /* ─── PRICING ─── */
+    #pricing { background: var(--bg); }
+
+    .pricing-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 60px;
+    }
+    .pricing-header .section-eyebrow { justify-content: center; }
+    .pricing-header .section-eyebrow::before { display: none; }
+    .pricing-header .section-sub { margin: 0 auto; text-align: center; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s;
+    }
+    .price-card:hover { transform: translateY(-4px); }
+    .price-card.featured {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(201,168,76,.07) 0%, var(--card) 50%);
+      position: relative;
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #0A0A12;
+      font-family: var(--font-m);
+      font-size: .65rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .3rem .9rem;
+      border-radius: 100px;
+    }
+
+    .price-plan {
+      font-family: var(--font-m);
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    .price-amount {
+      font-family: var(--font-d);
+      font-size: 3rem;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: .25rem;
+    }
+    .price-amount sup {
+      font-size: 1.2rem;
+      vertical-align: super;
+      font-weight: 300;
+      color: var(--muted2);
+    }
+    .price-period {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .price-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .price-desc {
+      font-size: .85rem;
+      color: var(--muted2);
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+    }
+
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      flex: 1;
+      margin-bottom: 2rem;
+    }
+    .price-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: .65rem;
+      font-size: .83rem;
+      color: var(--muted2);
+      line-height: 1.5;
+    }
+    .price-features li .check {
+      color: var(--green);
+      font-size: .9rem;
+      flex-shrink: 0;
+      margin-top: .05rem;
+    }
+    .price-features li .cross {
+      color: var(--muted);
+      font-size: .9rem;
+      flex-shrink: 0;
+      margin-top: .05rem;
+    }
+
+    .btn-plan {
+      width: 100%;
+      padding: .85rem;
+      border-radius: 6px;
+      font-family: var(--font-b);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+      display: block;
+      text-decoration: none;
+    }
+    .btn-plan-free {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted2);
+    }
+    .btn-plan-free:hover { border-color: var(--cream); color: var(--cream); }
+
+    .btn-plan-pro {
+      background: var(--gold);
+      border: none;
+      color: #0A0A12;
+    }
+    .btn-plan-pro:hover { background: var(--gold-lt); transform: translateY(-1px); }
+
+    .btn-plan-team {
+      background: none;
+      border: 1px solid rgba(201,168,76,.4);
+      color: var(--gold);
+    }
+    .btn-plan-team:hover { background: var(--gold-dim); }
+
+    /* ─── CTA SECTION ─── */
+    #cta {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+    .cta-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .cta-inner .section-eyebrow { justify-content: center; }
+    .cta-inner .section-eyebrow::before { display: none; }
+
+    .cta-title {
+      font-family: var(--font-d);
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      margin: 1rem 0 1.5rem;
+    }
+    .cta-title em { font-style: italic; color: var(--gold); font-weight: 300; }
+
+    .cta-sub {
+      font-size: 1rem;
+      color: var(--muted2);
+      line-height: 1.75;
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .cta-note {
+      margin-top: 1.25rem;
+      font-size: .78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+    .cta-note::before, .cta-note::after {
+      content: '·';
+      opacity: .4;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 60px 5vw 40px;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      padding-bottom: 50px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .footer-brand {}
+    .footer-logo {
+      font-family: var(--font-d);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--cream);
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+    .footer-logo span { color: var(--gold); }
+
+    .footer-tagline {
+      font-size: .83rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 260px;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-socials { display: flex; gap: .75rem; }
+    .social-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: .85rem;
+      text-decoration: none;
+      transition: border-color .2s, color .2s;
+    }
+    .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .footer-col-title {
+      font-family: var(--font-m);
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1.25rem;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+    }
+    .footer-links a {
+      font-size: .83rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-copy {
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .footer-legal {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .footer-legal a {
+      font-size: .75rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-legal a:hover { color: var(--cream); }
+
+    /* ─── REVEAL ANIMATIONS ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+    .reveal-delay-5 { transition-delay: .5s; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-card { display: none; }
+      .features-grid { grid-template-columns: repeat(2,1fr); }
+      .how-grid { grid-template-columns: 1fr; }
+      .how-visual { max-width: 500px; }
+      .testi-grid { grid-template-columns: repeat(2,1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .hero-stats { flex-wrap: wrap; gap: 2rem; }
+      .features-header { grid-template-columns: 1fr; gap: 24px; }
+      .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Veri<span>face</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-ghost">Sign In</a>
+    <a href="/app" class="btn-primary">Start Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-badge reveal">
+        <span class="hero-badge-dot"></span>
+        <span class="hero-badge-text">AI-Powered · Real-Time Feedback · 14,000+ Coached</span>
+      </div>
+      <h1 class="hero-title reveal reveal-delay-1">
+        Land Your<br />Dream Job<br /><em>with Confidence</em>
+      </h1>
+      <p class="hero-sub reveal reveal-delay-2">
+        Veriface simulates real interviews with AI, analyses your answers in real time, and builds a personalised coaching plan — so you walk in prepared.
+      </p>
+      <div class="hero-actions reveal reveal-delay-3">
+        <a href="/app" class="btn-primary btn-large">Start Practicing Free</a>
+        <a href="#how" class="btn-outline">See How It Works</a>
+      </div>
+      <div class="hero-stats reveal reveal-delay-4">
+        <div class="stat">
+          <span class="stat-num">94<span>%</span></span>
+          <span class="stat-label">Report Confidence Boost</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">3<span>×</span></span>
+          <span class="stat-label">Higher Offer Rate</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">48<span>h</span></span>
+          <span class="stat-label">Avg. Prep Time Saved</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card reveal reveal-delay-2">
+      <div class="card-header">
+        <div class="card-dots">
+          <div class="card-dot"></div>
+          <div class="card-dot"></div>
+          <div class="card-dot"></div>
+        </div>
+        <span class="card-title">Mock Interview — Product Manager · Google</span>
+      </div>
+      <div class="card-body">
+        <div class="interview-q">
+          <div class="interview-q-label">Question 2 of 8</div>
+          "Tell me about a time you launched a product under significant constraints."
+        </div>
+        <div class="answer-area">
+          <div class="answer-text">
+            At my previous role, we had to ship our mobile checkout feature in three weeks with a team of two engineers. I prioritised by mapping user journey drop-offs, cut the scope to the critical path, and shipped on day 19<span class="cursor-blink"></span>
+          </div>
+        </div>
+        <div class="feedback-row">
+          <div class="feedback-item">
+            <span class="feedback-label">Structure</span>
+            <div class="feedback-bar"><div class="feedback-fill fill-green"></div></div>
+            <span class="feedback-score">88</span>
+          </div>
+          <div class="feedback-item">
+            <span class="feedback-label">Clarity</span>
+            <div class="feedback-bar"><div class="feedback-fill fill-gold"></div></div>
+            <span class="feedback-score">74</span>
+          </div>
+          <div class="feedback-item">
+            <span class="feedback-label">Impact</span>
+            <div class="feedback-bar"><div class="feedback-fill fill-blue"></div></div>
+            <span class="feedback-score">91</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee">
+    <!-- duplicated for infinite loop -->
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Behavioural Questions</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">System Design</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Case Interviews</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Technical Screening</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquic-icon">✦</span><span class="marquee-text">Salary Negotiation</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Leadership Rounds</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">STAR Framework</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Culture Fit</span><span class="marquee-sep">—</span></div>
+    <!-- repeat -->
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Behavioural Questions</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">System Design</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Case Interviews</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Technical Screening</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Salary Negotiation</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Leadership Rounds</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">STAR Framework</span><span class="marquee-sep">—</span></div>
+    <div class="marquee-item"><span class="marquee-icon">✦</span><span class="marquee-text">Culture Fit</span><span class="marquee-sep">—</span></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <div class="features-header">
+      <div>
+        <div class="section-eyebrow reveal">Platform</div>
+        <h2 class="section-title reveal reveal-delay-1">Everything you need<br />to <em>ace the interview</em></h2>
+      </div>
+      <p class="section-sub reveal reveal-delay-2">
+        From your first practice session to the final round, Veriface gives you an unfair advantage with tools built around how modern hiring actually works.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎙</div>
+        <div class="feature-title">AI Mock Interviews</div>
+        <p class="feature-desc">Voice-to-voice sessions with a lifelike AI interviewer. Choose your industry, role, and difficulty — from junior screen to final-round exec.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Real-Time Feedback</div>
+        <p class="feature-desc">Live scoring on structure, clarity, conciseness, and impact. See exactly where you're losing points as you speak.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">🏢</div>
+        <div class="feature-title">Company-Specific Prep</div>
+        <p class="feature-desc">600+ company profiles. Practice with the actual question styles, values, and interview formats used by your target employer.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Progress Analytics</div>
+        <p class="feature-desc">Track your improvement over time with detailed session breakdowns, trend charts, and weak-spot identification.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">📄</div>
+        <div class="feature-title">Resume Intelligence</div>
+        <p class="feature-desc">Upload your CV and get interview questions tailored to your exact experience — so you're never caught off guard.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title">Coaching Plans</div>
+        <p class="feature-desc">Personalised 7-day prep programs built by AI from your performance gaps. Study smarter, not harder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-eyebrow reveal">Process</div>
+    <h2 class="section-title reveal reveal-delay-1">From signup to <em>offer letter</em><br />in three steps</h2>
+
+    <div class="how-grid">
+      <div class="steps">
+        <div class="step active reveal reveal-delay-2" data-step="1">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3 class="step-title">Set Up Your Profile</h3>
+            <p class="step-desc">Tell us your target role, experience level, and the companies you're applying to. Upload your resume for a fully personalised session.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-3" data-step="2">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3 class="step-title">Practice with the AI</h3>
+            <p class="step-desc">Join a live mock interview. The AI adapts its questions in real time based on your answers — just like a real interviewer would.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-4" data-step="3">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3 class="step-title">Review & Improve</h3>
+            <p class="step-desc">Get a detailed debrief after each session. Replay your answers, read AI commentary, and follow a custom improvement plan.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="how-visual reveal reveal-delay-2">
+        <div class="how-vis-header">
+          <span class="card-title" style="font-family:var(--font-m);font-size:.72rem;color:var(--muted)">Session Debrief — Software Engineer · Stripe</span>
+          <span class="vis-tag active">✓ Complete</span>
+        </div>
+        <div class="vis-body">
+          <div class="vis-line">
+            <div class="vis-avatar ai">V</div>
+            <div class="vis-bubble">
+              <div class="vis-bubble-text">"Describe a system you designed that had to scale to millions of users."</div>
+            </div>
+          </div>
+          <div class="vis-line">
+            <div class="vis-avatar user">Y</div>
+            <div class="vis-bubble">
+              <div class="vis-bubble-text">"I designed a distributed event pipeline at Acme — started at 10k RPM, scaled to 4M without rearchitecting the core..."</div>
+            </div>
+          </div>
+          <div class="vis-line">
+            <div class="vis-avatar ai">V</div>
+            <div class="vis-bubble">
+              <div class="vis-bubble-text" style="color:var(--gold-lt)">Strong open — you quantified scope immediately. Consider adding what trade-offs you faced at the 1M inflection point.</div>
+            </div>
+          </div>
+          <div class="vis-score-row">
+            <div class="vis-score">
+              <div class="vis-score-n gold">87</div>
+              <div class="vis-score-l">Overall</div>
+            </div>
+            <div class="vis-score">
+              <div class="vis-score-n green">A-</div>
+              <div class="vis-score-l">Grade</div>
+            </div>
+            <div class="vis-score">
+              <div class="vis-score-n">+12</div>
+              <div class="vis-score-l">vs Last</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-inner">
+    <div class="testi-header">
+      <div class="section-eyebrow">Stories</div>
+      <h2 class="section-title reveal">Real people. <em>Real offers.</em></h2>
+      <p class="section-sub reveal reveal-delay-1" style="text-align:center;margin:0 auto">Thousands of candidates used Veriface before their biggest interviews. Here's what they said.</p>
+    </div>
+
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testi-quote">"I'd failed three Google interviews before. Veriface broke down exactly why my system design answers lacked depth. Offer received on the fourth attempt."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,#4A4AFF,#2A2A9A)">JK</div>
+          <div class="author-info">
+            <div class="author-name">James K.</div>
+            <div class="author-role">Senior SWE · Google</div>
+          </div>
+          <span class="author-badge">Hired</span>
+        </div>
+      </div>
+
+      <div class="testi-card reveal reveal-delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="testi-quote">"The company-specific prep is uncanny. Half the questions I practiced appeared almost verbatim in my McKinsey first-round case interview."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,#B87333,#7A4A00)">SL</div>
+          <div class="author-info">
+            <div class="author-name">Sophia L.</div>
+            <div class="author-role">Associate · McKinsey</div>
+          </div>
+          <span class="author-badge">Hired</span>
+        </div>
+      </div>
+
+      <div class="testi-card reveal reveal-delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="testi-quote">"I used to ramble. After two weeks of Veriface sessions my answers became sharp and structured. My interviewer actually commented on it."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:linear-gradient(135deg,#3ECF8E,#1A8F5E)">RM</div>
+          <div class="author-info">
+            <div class="author-name">Riya M.</div>
+            <div class="author-role">PM · Stripe</div>
+          </div>
+          <span class="author-badge">Hired</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-inner">
+    <div class="pricing-header">
+      <div class="section-eyebrow">Pricing</div>
+      <h2 class="section-title reveal">Simple, transparent<br /><em>pricing</em></h2>
+      <p class="section-sub reveal reveal-delay-1">Start free. Upgrade when you're ready to get serious. No hidden fees, cancel anytime.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- FREE -->
+      <div class="price-card reveal">
+        <div class="price-plan">Starter</div>
+        <div class="price-amount"><sup>$</sup>0</div>
+        <div class="price-period">Free forever</div>
+        <div class="price-divider"></div>
+        <p class="price-desc">Everything you need to get a feel for AI coaching before your next application.</p>
+        <ul class="price-features">
+          <li><span class="check">✓</span> 5 mock interviews / month</li>
+          <li><span class="check">✓</span> Real-time answer scoring</li>
+          <li><span class="check">✓</span> 50 company profiles</li>
+          <li><span class="check">✓</span> Basic progress tracking</li>
+          <li><span class="cross">✗</span> Resume analysis</li>
+          <li><span class="cross">✗</span> Coaching plans</li>
+          <li><span class="cross">✗</span> Voice interviews</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-free">Get Started Free</a>
+      </div>
+
+      <!-- PRO -->
+      <div class="price-card featured reveal reveal-delay-1">
+        <div class="featured-badge">Most Popular</div>
+        <div class="price-plan">Pro</div>
+        <div class="price-amount"><sup>$</sup>29</div>
+        <div class="price-period">per month · billed monthly</div>
+        <div class="price-divider"></div>
+        <p class="price-desc">Unlimited practice with everything you need to land offers at top-tier companies.</p>
+        <ul class="price-features">
+          <li><span class="check">✓</span> Unlimited mock interviews</li>
+          <li><span class="check">✓</span> Real-time answer scoring</li>
+          <li><span class="check">✓</span> 600+ company profiles</li>
+          <li><span class="check">✓</span> Full progress analytics</li>
+          <li><span class="check">✓</span> Resume analysis & tailoring</li>
+          <li><span class="check">✓</span> Personalised coaching plans</li>
+          <li><span class="check">✓</span> Voice & video interviews</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-pro">Start Pro Trial</a>
+      </div>
+
+      <!-- TEAM -->
+      <div class="price-card reveal reveal-delay-2">
+        <div class="price-plan">Teams</div>
+        <div class="price-amount"><sup>$</sup>79</div>
+        <div class="price-period">per month · up to 10 seats</div>
+        <div class="price-divider"></div>
+        <p class="price-desc">For bootcamps, career centres, and recruiting firms helping candidates at scale.</p>
+        <ul class="price-features">
+          <li><span class="check">✓</span> Everything in Pro</li>
+          <li><span class="check">✓</span> Team admin dashboard</li>
+          <li><span class="check">✓</span> Group progress reports</li>
+          <li><span class="check">✓</span> Custom question banks</li>
+          <li><span class="check">✓</span> Slack integration</li>
+          <li><span class="check">✓</span> Priority support</li>
+          <li><span class="check">✓</span> Custom branding (add-on)</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-team">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="section-inner">
+    <div class="cta-inner">
+      <div class="section-eyebrow reveal">Get Started</div>
+      <h2 class="cta-title reveal reveal-delay-1">Your next interview<br />is <em>closer than you think</em></h2>
+      <p class="cta-sub reveal reveal-delay-2">
+        Join 14,000+ candidates who stopped winging it and started winning. Your first five sessions are completely free.
+      </p>
+      <div class="cta-actions reveal reveal-delay-3">
+        <a href="/app" class="btn-primary btn-large">Start Practicing Free →</a>
+        <a href="#" class="btn-outline">Book a Demo</a>
+      </div>
+      <p class="cta-note reveal reveal-delay-4">No credit card required · Cancel anytime · Works in any browser</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#">Veri<span>face</span></a>
+        <p class="footer-tagline">AI-powered interview coaching that gives you an unfair advantage in every room you walk into.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="#" aria-label="Twitter">𝕏</a>
+          <a class="social-btn" href="#" aria-label="LinkedIn">in</a>
+          <a class="social-btn" href="#" aria-label="YouTube">▶</a>
+          <a class="social-btn" href="#" aria-label="Discord">◈</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Company Library</a></li>
+          <li><a href="#">Coaching Plans</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Resources</div>
+        <ul class="footer-links">
+          <li><a href="#">Interview Guide</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">STAR Framework</a></li>
+          <li><a href="#">Salary Data</a></li>
+          <li><a href="#">API Docs</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press Kit</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Status</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Veriface Technologies Ltd. All rights reserved.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Settings</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(
+    (entries) => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } }),
+    { threshold: 0.12 }
+  );
+  reveals.forEach(el => observer.observe(el));
+
+  // Trigger hero reveals immediately
+  document.querySelectorAll('#hero .reveal').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), i * 120);
+  });
+
+  // Step hover
+  document.querySelectorAll('.step').forEach(step => {
+    step.addEventListener('mouseenter', () => {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      step.classList.add('active');
+    });
+  });
+
+  // Counter animation for stats
+  const counters = document.querySelectorAll('.stat-num');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const text = el.textContent;
+        const num = parseFloat(text);
+        const suffix = text.replace(/[\d.]/g, '');
+        if (!isNaN(num)) {
+          let start = 0;
+          const duration = 1400;
+          const step = (timestamp) => {
+            if (!start) start = timestamp;
+            const progress = Math.min((timestamp - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.innerHTML = Math.round(num * eased) + '<span>' + suffix + '</span>';
+            if (progress < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterObserver.observe(c));
+</script>
+</body>
+</html>
